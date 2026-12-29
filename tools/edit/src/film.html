@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>film</title><style>@font-face{font-family:Sans;src:url(/site/fonts/sans.woff2) format("woff2");font-weight:400 900;font-stretch:75% 100%}html,body{margin:0;background:#222}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import { Film } from './engine.js'; import { pick, names, DUR } from './film.js';
+const q = new URLSearchParams(location.search), land = q.get('fmt') === 'l', px = +q.get('px') || .5, [W, H] = land ? [1920, 1080] : [1080, 1920];
+try {
+  const F = new Film(document.getElementById('c'), W, H, px); await Promise.all(['600 100px Sans', '800 condensed 100px Sans', '500 100px Sans', '400 100px Sans'].map(f => document.fonts.load(f))); await F.load(names(land, q.get('only'))); const w = F.w, h = F.h;
+  const post = (p, b) => fetch(p, { method: 'POST', body: b });
+  globalThis.film = {
+    F, w, h, DUR, still(t, n, dt = .5 / 60) { F.shoot(pick, t, dt, n, Math.round(t * 60)); },
+    async sheet(o) { const id = 's' + Math.random(); await post(`/open?id=${id}&w=${w}&h=${h}&fps=60&out=${encodeURIComponent(o.out)}&vf=${encodeURIComponent('tile=' + o.tile + ':padding=6:color=0x8800aa')}&args=${encodeURIComponent('["-frames:v","1","-q:v","3"]')}`); for (const t of o.times) { this.still(t, o.n || 0); await post('/push?id=' + id, F.read()); } return (await post('/close?id=' + id)).text(); },
+    async run(o) { const id = 'r' + Math.random(), T0 = performance.now(); await post(`/open?id=${id}&w=${w}&h=${h}&fps=${o.fps}&out=${encodeURIComponent(o.out)}&args=${encodeURIComponent(JSON.stringify(o.args))}`); for (let i = o.from; i < o.to; i++) { F.shoot(pick, i / o.fps, (o.shut || .5) / o.fps, o.n || 0, i); await post('/push?id=' + id, F.read()); if (o.max && performance.now() - T0 > o.max) { console.log('stopped at', i); break; } } return (await post('/close?id=' + id)).text(); },
+  };
+  document.title = 'ready';
+} catch (e) { console.error(e.stack || e); document.title = 'failed'; }
+</script>

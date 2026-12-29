@@ -1,0 +1,23 @@
+<section class="sheet edit dark" id="edit" data-name="The edit" data-nav="Edit" data-tone="dark">
+  <div class="ed-stage" id="ed-stage">
+    <canvas class="ed-amb js-only" id="ed-amb" width="10" height="16" aria-hidden="true"></canvas>
+    <div class="ed-h" id="ed-h">
+      <h2 id="ed-t">Who&rsquo;s scared?</h2>
+      <p class="lead" id="ed-p">34 seconds, sound on. <span class="js-only">Push the plug in.</span></p>
+      <button class="btn amber js-only" id="ed-ask" type="button" hidden>Ask the dogs about it</button>
+    </div>
+    <canvas class="ed-cord js-only" id="ed-cord" aria-hidden="true"></canvas>
+    <div class="ed-card" id="ed-card">
+      <video id="ed-v" src="./film/scared-p.mp4" poster="./film/scared-p.webp" controls playsinline preload="none" aria-label="The edit: five dogs say it was not them, then somebody plugs in the vacuum cleaner"></video>
+      <video class="ed-z js-only" id="ed-z" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+    </div>
+    <div class="ed-keys js-only" id="ed-keys">
+      <button class="round" id="ed-loud" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l5 4v-13l-5 4z"/><path class="on" d="M16 9.200a4 4 0 0 1 0 5.600M18.600 6.800a7.500 7.500 0 0 1 0 10.400"/><path class="off" d="M16.500 9.800l4.500 4.500M21 9.800l-4.500 4.500"/></svg></button>
+      <button class="round" id="ed-full" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.500H4.500V9M15 4.500h4.500V9M9 19.500H4.500V15M15 19.500h4.500V15"/></svg></button>
+    </div>
+    <input class="ed-at js-only" id="ed-at" type="range" min="0" max="34.28" step="0.02" value="0" aria-label="Where the edit is">
+    <button class="ed-plug js-only" id="ed-plug" type="button" aria-pressed="false" aria-label="Plug it in. The edit plays with sound"><img src="./img/edit/plug.webp" width="640" height="384" alt="" draggable="false"><img class="lit" src="./img/edit/plug-on.webp" width="640" height="384" alt="" draggable="false"></button>
+    <i class="ed-wall js-only" id="ed-wall" aria-hidden="true"></i>
+    <canvas class="ed-fx js-only" id="ed-fx" width="640" height="640" aria-hidden="true"></canvas>
+  </div>
+</section>

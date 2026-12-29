@@ -1,0 +1,20 @@
+<section class="sheet puz" id="puzzle" data-name="Puzzle" data-nav="Puzzle">
+  <div class="puz-table" id="puz-table" aria-hidden="true">
+    <canvas id="c-puz"></canvas>
+    <canvas id="c-puz3"></canvas>
+    <div id="puz-hands"></div>
+  </div>
+  <div class="puz-head">
+    <h2>Put him back together.</h2>
+    <p class="lead" id="puz-sub"><b>Biscuit</b>, in pieces. When the last one is in, he wakes&nbsp;up.</p>
+    <div class="puz-pics" id="puz-pics" role="radiogroup" aria-label="Which dog"></div>
+  </div>
+  <div class="puz-bar" id="puz-bar">
+    <div class="seg" id="puz-n" role="radiogroup" aria-label="How many pieces"></div>
+    <span class="puz-time"><b id="puz-t">0:00</b><i id="puz-left"></i></span>
+    <button class="puz-hint" id="puz-hint" type="button">Hint</button>
+  </div>
+  <div class="say" id="puz-say" role="status"><p></p><button class="btn small" type="button" hidden></button></div>
+  <p class="sr" id="puz-sr">A jigsaw puzzle you solve by dragging pieces. Use the hint button to place pieces with the keyboard.</p>
+  <noscript><img class="puz-no" src="./img/gold.webp" alt="Biscuit, a golden retriever, before anybody cut him into pieces" loading="lazy"></noscript>
+</section>

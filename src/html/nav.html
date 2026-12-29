@@ -1,0 +1,18 @@
+<a class="skip" href="#chat">Skip to the dogs</a>
+<header class="nav on-dark" id="nav">
+  <a class="logo" href="#top" aria-label="PAWSOME, back to the top">PAWSOME</a>
+  <nav class="stops" id="stops-n" aria-label="Main"><ul id="stops"></ul></nav>
+  <canvas id="c-leash" aria-hidden="true"></canvas>
+  <button class="nametag" id="nametag" type="button" aria-haspopup="dialog" aria-label="Open the menu"><span id="tag-t">Hello</span></button>
+  <div class="nav-r">
+    <button class="round" id="sound" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l5 4v-13l-5 4z"/><path class="on" d="M16 9.200a4 4 0 0 1 0 5.600M18.600 6.800a7.500 7.500 0 0 1 0 10.400"/><path class="off" d="M16.500 9.800l4.500 4.500M21 9.800l-4.500 4.500"/></svg></button>
+    <button class="round" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open the menu"><i></i><i></i></button>
+  </div>
+</header>
+<div class="menu dark" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
+  <img class="menu-dog" id="menu-dog" src="./img/ash.webp" width="652" height="1000" alt="" loading="lazy">
+  <canvas id="c-lead" aria-hidden="true"></canvas>
+  <ul id="menu-l"></ul>
+  <button class="btn clear small" id="menu-s" type="button" aria-pressed="false">Sound is off</button>
+  <button class="round" id="shut" type="button" aria-label="Close the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
