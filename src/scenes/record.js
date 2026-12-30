@@ -55,7 +55,7 @@ async function label(c, s) {
 }
 
 export function record() {
-  const sec = $('#record'); if (!sec) return; const says = $('#re-says'), wordBox = $('#re-word'), by = $('#re-by'), note = $('#re-note'), hint = $('#re-hint'), playB = $('#re-play'), speedB = $('#re-speed'), crate = $('#re-crate'), L = {};
+  const sec = $('#record'); if (!sec) return; const says = $('#re-says'), wordBox = $('#re-word'), by = $('#re-by'), note = $('#re-note'), head = $('#re-top'), bar = $('#re-bar'), hint = $('#re-hint'), playB = $('#re-play'), speedB = $('#re-speed'), crate = $('#re-crate'), L = {};
   let song = songs[0], si = 0, on = !calm, speed = 1, turn = 0, zero = 0, w = 0, was = 0, sched = 0, push = 1, letters = [], swap = null, grab = null, kick = 1, empty = 0, live = false, tapped = false, lit = false, vol = -1, key = 0; const queue = [];
   const now = { lo: hex(song.lo) }, want = {}, paint = s => { want.lo = hex(s.lo); }; paint(song); let still = 0;
   const dogs = CHOIR.map((c, i) => { const b = el('b', '', c.say); says.append(b); return { ...c, i, d: new Dog(c.n), seat: c.at / N * TAU, st: 'on', y: 0, vy: 0, grip: 1, sq: new Spring(0, 420, 15), b: 0, tip: new Spring(0, 160, 9), age: 9, amp: 0, el: b, wt: 9, x: 0, z: 0, X: 0, Y: 0, K: 1, rot: 0, look: [0, 0] }; });
@@ -63,12 +63,14 @@ export function record() {
   /* ---------- where everything stands ---------- */
   function layout(W, H) {
     const small = W <= 820 || W < H, a = small ? Math.min(W * .545, H * .282) : Math.min(H * .455, W * .285), cy = small ? H * .582 : H * .585, cx = small ? W / 2 : W * .700; Object.assign(L, { W, H, small, a, cx, cy, F: a * D }); const top = cy - a * .90, x0 = parseFloat(getComputedStyle($('#re-crate')).left);
-    L.wx = x0; L.ww = small ? W - x0 * 2 : Math.min(W * .40, cx - a - x0 - 22); L.rh = small ? clamp((top - 145) / 2, 40, 128) : clamp(H * .155, 70, 170); L.wy = small ? 146 : H - 232 - L.rh * 2.3; title(); note.hidden = H < 660;
-    hint.style.left = cx + 'px'; hint.style.top = Math.min(proj(0, 0, .93)[1], small ? H - 200 : H) + 'px'; hint.style.transform = 'translate(-50%,-50%)';
+    L.wx = x0; L.ww = small ? W - x0 * 2 : Math.min(W * .40, cx - a - x0 - 22); L.rh = small ? clamp((top - 145) / 2, 40, 128) : clamp(H * .155, 70, 170); L.wy = 146; L.y1 = L.y0 = 0;
+    // on a computer the name stands between the text above it and the buttons below it. If that gets tight, the note goes first, then the letters get smaller
+    if (!small) { const free = () => { L.y0 = head.offsetTop + head.offsetHeight + clamp(H * .026, 14, 30); L.y1 = bar.offsetTop - clamp(H * .032, 18, 34); return L.y1 - L.y0; }; note.hidden = false; if (free() < L.rh * 2.1) { note.hidden = true; free(); } } title();
+    hint.style.left = cx + 'px'; hint.style.top = Math.min(proj(0, 0, .93)[1], small ? H - 210 : H) + 'px'; hint.style.transform = 'translate(-50%,-50%)';
   }
   /** the name of the song, as big as the space allows: letters rise out of their own baseline */
   function title(drop) {
-    wordBox.innerHTML = ''; key = 0; const rows = (empty ? ['EVERYONE', 'FELL OFF.'] : song.name).map(t => { const d = el('div', '', [...t].map(c => `<i>${c === ' ' ? '&nbsp;' : c}</i>`).join('')); wordBox.append(d); return d; }); wordBox.style.fontSize = '100px'; const wide = Math.max(...rows.map(d => d.offsetWidth)); L.fs = Math.min(L.ww / wide * 100, L.rh / .72); wordBox.style.fontSize = L.fs + 'px'; wordBox.style.top = L.wy + (L.small ? 0 : Math.max(0, L.rh * 2.3 - L.fs * 1.68)) + 'px'; wordBox.style.left = L.wx - L.fs * .02 + 'px';
+    wordBox.innerHTML = ''; key = 0; const rows = (empty ? ['EVERYONE', 'FELL OFF.'] : song.name).map(t => { const d = el('div', '', [...t].map(c => `<i>${c === ' ' ? '&nbsp;' : c}</i>`).join('')); wordBox.append(d); return d; }); wordBox.style.fontSize = '100px'; const wide = Math.max(...rows.map(d => d.offsetWidth)); L.fs = Math.min(L.ww / wide * 100, L.rh / .72, L.small ? 1e3 : (L.y1 - L.y0) / rows.length / .88); wordBox.style.fontSize = L.fs + 'px'; wordBox.style.top = (L.small ? L.wy : L.y1 - wordBox.offsetHeight) + 'px'; wordBox.style.left = L.wx - L.fs * .02 + 'px'; L.name = [L.wx + wide * L.fs / 100, wordBox.offsetTop, wordBox.offsetTop + wordBox.offsetHeight];
     letters = rows.flatMap((d, r) => [...d.children].map((e, i) => { const y = new Spring(0, drop ? 120 : 210, drop ? 19 : 11); if (drop) { y.set(L.fs * (1 + i * .16 + r * .22)); y.to = 0; e.style.translate = `0 ${y.x}px`; } return { e, y, up: !!drop }; }));
   }
   document.fonts?.load('800 100px Sans').then(() => L.W && title());
@@ -143,7 +145,7 @@ export function record() {
       const order = [...dogs].filter(q => q.st !== 'gone').sort((a, b) => a.z - b.z), at = (q, flip) => { const h = q.h * q.K, sq = clamp(q.sq.x, -.35, .35), sx = h * (1 + sq * .5), sy = h * (1 - sq * .62) * (flip ? -1 : 1), ax = q.foot * q.d.asp, r = flip ? -q.rot : q.rot, c = Math.cos(r), s = Math.sin(r), [X, Y] = flip ? proj(q.x, -(q.up || 0), q.z) : [q.X, q.Y]; return place(L.W, L.H, X - (c * sx * ax - s * sy), Y - (s * sx * ax + c * sy), sx, sy, r); };
       for (const q of order) if (q.st === 'on' && !swap && q.up < .3) q.d.draw(at(q, true), { a: .20 * (1 - q.up / .3), fade: [.50, 1.02, 1], light: .7 }); for (const q of order) { const k = smooth(-.8, .8, q.z); q.d.draw(at(q), { light: .70 + .28 * k }); }
       /* words over their heads, and the dancing name */
-      for (const q of dogs) { const k = q.wt / (q.len > .3 ? .85 : .46); if (k > 1.1) continue; const f = clamp(q.K * .10, 15, 38), y = q.Y - q.h * q.K - f * .9 - ease.out(clamp(k)) * f * .9; q.el.style.opacity = k < 1 ? Math.min(1, (1 - k) * 3) : 0; q.el.style.transform = `translate(${q.X}px,${y}px) translate(-50%,0) scale(${f / 26 * (k < .16 ? .8 + ease.out(k / .16) * .2 : 1)})`; }
+      for (const q of dogs) { const k = q.wt / (q.len > .3 ? .85 : .46); if (k > 1.1) continue; const f = clamp(q.K * .10, 15, 38), y = q.Y - q.h * q.K - f * .9 - ease.out(clamp(k)) * f * .9; const o = q.X - f < L.name[0] && y + f > L.name[1] && y < L.name[2]; if (o !== q.over) q.el.classList.toggle('over', q.over = o); q.el.style.opacity = k < 1 ? Math.min(1, (1 - k) * 3) : 0; q.el.style.transform = `translate(${q.X}px,${y}px) translate(-50%,0) scale(${f / 26 * (k < .16 ? .8 + ease.out(k / .16) * .2 : 1)})`; }
       for (const l of letters) { const y = l.y.step(dt); if (Math.abs(y) + Math.abs(l.y.v) > .05 || l.up) { l.up = Math.abs(y) > .05; l.e.style.translate = `0 ${y}px`; } }
     },
   });
