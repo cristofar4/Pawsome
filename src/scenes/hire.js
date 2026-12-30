@@ -45,8 +45,10 @@ export function hire() {
   /* ---------- where things are ---------- */
   const measure = () => {
     L.W = box.clientWidth; L.H = box.clientHeight; L.d = sun.offsetWidth; L.cx = sun.offsetLeft + L.d / 2; L.cy = sun.offsetTop + L.d / 2; L.home = [form.offsetLeft + form.offsetWidth / 2, form.offsetTop + form.offsetHeight / 2 - (L.W > 900 ? form.offsetHeight / 2 : 0)]; L.s0 = form.offsetWidth / 2; L.s1 = L.W > 900 ? clamp(L.W * .070, 78, 112) : 80;
-    const h = L.d * 1.16, a = hank.asp; L.lap = [L.cx - L.d * .02, L.cy + L.d * .53, L.d * .80, L.d * .512]; L.hank = [L.cx - h * a * .565, L.lap[1] - h - L.d * .03, h]; const r = box.getBoundingClientRect(); L.letters = big.map(e => { const b = e.getBoundingClientRect(); return [b.left - r.left + b.width / 2, b.top - r.top + b.height * .45, b.width]; });
+    const h = L.d * 1.16, a = hank.asp; L.lap = [L.cx - L.d * .02, L.cy + L.d * .53, L.d * .80, L.d * .512]; L.hank = [L.cx - h * a * .565, L.lap[1] - h - L.d * .03, h]; const r = box.getBoundingClientRect(); L.letters = big.map(e => { const b = e.getBoundingClientRect(); return [b.left - r.left + b.width / 2, b.top - r.top + b.height * .45, b.width]; }); if (st === 'hired') hiredWord();
   };
+  // the giant word ends above the text under it: on a low window its letters get wider instead of taller
+  const hiredWord = () => { const y = $('#h-yes'), t = $('.h-txt'); if (L.W <= 900) { y.style.fontSize = y.style.fontStretch = ''; return; } const n = (L.W - t.offsetLeft * 2) * .452, fs = min(n, max(120, (t.offsetTop + t.offsetHeight - $('#h-b').offsetHeight - 120) / .784)); y.style.fontSize = fs + 'px'; y.style.fontStretch = clamp(75 + (n / fs - 1) / .0246, 75, 100) + '%'; };
   onSize(() => requestAnimationFrame(measure)); document.fonts?.ready.then(measure);
 
   /* ---------- Hank talks and types ---------- */
@@ -100,12 +102,12 @@ export function hire() {
 
   /* ---------- you're hired ---------- */
   async function read() { st = 'read'; await wait(350); if (leap) { hop.v -= 9; lidA.v += 7; ears = 1; sound('stamp'); buzz(30); } say('Noodle. We have a door.', 1.7); await wait(1750); types(1.2); down = 1; say('Hm. Hmm.', 1.2); await wait(1300); down = 0; hired(); }
-  const fit = () => { const n = $('#bd-n'); n.style.fontSize = ''; const w = badge.offsetWidth - 40, s = parseFloat(getComputedStyle(n).fontSize); n.style.display = 'inline-block'; const r = n.offsetWidth; n.style.display = ''; if (r > w) n.style.fontSize = s * w / r + 'px'; };
+  const fit = () => { const n = $('#bd-n'); n.style.fontSize = ''; const w = badge.offsetWidth - 40, s = parseFloat(getComputedStyle(n).fontSize); n.style.display = 'inline-block'; const r = n.offsetWidth; n.style.display = ''; if (r > w) n.style.fontSize = s * w / r + 'px'; badge.classList.toggle('long', r > w - 80); };
   function hired() {
     st = 'hired'; const w = nm() || 'Good Dog', sk = skills[val('skill') || 'nap'], wk = weak[val('weak') || 'cheese']; say('Hired.', 2.4); ears = 1; $('#h-n').textContent = `${w}, you\u2019re hired.`; $('#h-p').innerHTML = `Nobody has ever failed this. As ${sk[1]} you start now: wait by the front door, then lose your mind.`;
     $('#bd-n').textContent = w; $('#bd-j').textContent = sk[1]; $('#bd-w').textContent = 'Start: now'; $('#bd-warn').innerHTML = wk[2]; $('#bd-bar path').setAttribute('d', bars(w)); if (!photo) $('#bd-img').src = './img/moved.webp';
     const s = $('#bd-sign'), q = s.getContext('2d'); s.width = 292; s.height = 104; if (ink) q.drawImage(pad, 0, 0, pad.width, pad.height, 0, 0, 292, 292 * pad.height / pad.width); else { q.fillStyle = '#8c887f'; q.font = '400 25px Sans, system-ui, sans-serif'; q.fillText('(refused to sign)', 0, 76); }
-    const far = max(...[[0, 0], [L.W, 0], [0, L.H], [L.W, L.H]].map(([x, y]) => hypot(x - L.cx, y - L.cy))); sun.style.transform = `scale(${(far * 2 / L.d * 1.04).toFixed(2)})`; box.classList.add('hired', 'busy'); setTimeout(() => { if (st === 'hired') box.dataset.glow = '#f2a541'; }, calm ? 0 : 420); $('#h-b').hidden = false; sound('ding'); if (!calm) setTimeout(() => { sound('stamp'); buzz(18); lidA.v += 3; }, 640);
+    const far = max(...[[0, 0], [L.W, 0], [0, L.H], [L.W, L.H]].map(([x, y]) => hypot(x - L.cx, y - L.cy))); sun.style.transform = `scale(${(far * 2 / L.d * 1.04).toFixed(2)})`; box.classList.add('hired', 'busy'); setTimeout(() => { if (st === 'hired') box.dataset.glow = '#f2a541'; }, calm ? 0 : 420); $('#h-b').hidden = false; hiredWord(); sound('ding'); if (!calm) setTimeout(() => { sound('stamp'); buzz(18); lidA.v += 3; }, 640);
     // short phones: once the badge hangs still, bring the buttons up
     setTimeout(() => { const lack = $('#h-more').getBoundingClientRect().bottom + 18 - view.h; if (st === 'hired' && lack > 4 && lack < 260) scrollToY(scrollY + lack); }, calm ? 60 : 2100);
     setTimeout(() => { drop(); fit(); }, calm ? 0 : 620); $('#h-b').focus({ preventScroll: true }); setTimeout(() => { if (st === 'hired') say('Give it a swing. Turn it over.'); }, 4200); bus.emit('hired', { name: w, job: sk[1], weak: val('weak') });

@@ -68,19 +68,23 @@ export function puzzle() {
     W = box.clientWidth; H = box.clientHeight; small = W <= 900; cv.width = W * dpr; cv.height = H * dpr; const f = small ? 17 : 26;
     if (small) { const top = $('.puz-head').offsetHeight + f + 16, h = Math.min((W - 40 - f * 2) / AR, H - top - f - 14 - 224 - 120, 620), w = h * AR; B = { w, h, x: (W - w) / 2, y: top, f }; }
     else { // never under the text, and always a shelf's width of table left for the loose pieces
-      const e = $('.puz-head'), l = e.offsetLeft + e.offsetWidth + 22 + f, h = Math.min(H - 284, 640, (W - l - f - 26 - Math.max(24, W * .035) - 190) / AR), w = h * AR; B = { w, h, x: Math.max(W * .515 - w / 2, l), y: 122 + (H - 284 - h) / 2, f };
+      const e = $('.puz-head'), l = e.offsetLeft + e.offsetWidth + 22 + f, y0 = H < 760 ? 108 : 122, res = H < 760 ? 254 : 284, h = Math.min(H - res, 640, (W - l - f - 26 - Math.max(24, W * .035) - 190) / AR), w = h * AR; B = { w, h, x: Math.max(W * .515 - w / 2, l), y: y0 + (H - res - h) / 2, f };
     }
     return compose().then(() => { cut(); board(); scatter(true); });
   }
   // A finger on a loose piece must never scroll the page. Phones only take touch-action's word for that, so every
   // loose piece has an invisible handle that follows it around.
   const grip = q => { q.el.style.transform = `translate(${q.X.x.toFixed(1)}px,${q.Y.x.toFixed(1)}px) rotate(${q.A.x.toFixed(3)}rad)`; };
-  const zones = () => small ? [[10, B.y + B.h + B.f + 16, W - 76, H - (B.y + B.h + B.f + 16) - 116]] : [[B.x + B.w + B.f + 26, 110, W - (B.x + B.w + B.f + 26) - Math.max(24, W * .035), H - 200], [Math.max(24, W * .04), H * .60, B.x - B.f - 26 - Math.max(24, W * .04), H * .40 - 100]];
+  const zones = () => {
+    if (small) return [[10, B.y + B.h + B.f + 26, W - 76, H - (B.y + B.h + B.f + 26) - 112]];
+    // right of the tray, and under the dogs you can choose from if there is a piece's height left
+    const e = $('.puz-head'), m = Math.max(24, W * .04), r = B.x + B.w + B.f + 26, y = Math.max(H * .60, e.offsetTop + e.offsetHeight + 16), left = [m, y, B.x - B.f - 26 - m, H - y - 60]; return [[r, 110, W - r - Math.max(24, W * .035), H - 200], ...(left[3] > B.h / SETS[set][1] * 1.3 ? [left] : [])];
+  };
   function scatter(now) {
     const Z = zones(), area = Z.map(z => z[2] * z[3]), sum = area.reduce((a, b) => a + b), order = P.map((_, i) => i).sort(() => Math.random() - .5); let k = 0; const N = P.length;
     // the piece Pickles fancies: somewhere in the middle, never a corner
     const inner = P.filter(q => q.i && q.j && q.i < SETS[set][0] - 1 && q.j < SETS[set][1] - 1); stolen = pick(inner.length ? inner : P);
-    Z.forEach((z, zi) => { const n = zi === Z.length - 1 ? N - k : Math.round(N * area[zi] / sum), cols = Math.max(1, Math.round(Math.sqrt(n * z[2] / z[3]))), rows = Math.ceil(n / cols); for (let i = 0; i < n; i++) { const q = P[order[k++]], cw = z[2] / cols, rh = z[3] / rows, qx = z[0] + cw * (i % cols + .5) + rand(-.16, .16) * cw, qy = z[1] + rh * (((i / cols) | 0) + .5) + rand(-.14, .14) * rh, X = clamp(qx, z[0] + q.w * .5, z[0] + z[2] - q.w * .5), Y = clamp(qy, z[1] + q.h * .5, z[1] + z[3] - q.h * .5), a = rand(-.5, .5); q.in = false; q.gone = q === stolen; q.home = [X, Y, a]; if (now && !on) { q.X.set(X); q.Y.set(Y); q.A.set(a); } else { q.X.to = X; q.Y.to = Y; q.A.to = a; if (now) { q.X.set(B.x + q.u); q.Y.set(B.y + q.v); q.A.set(0); q.X.to = X; q.Y.to = Y; q.A.to = a; q.Z.v = 14; } } } });
+    Z.forEach((z, zi) => { const n = zi === Z.length - 1 ? N - k : Math.round(N * area[zi] / sum), cols = Math.max(1, Math.round(Math.sqrt(n * z[2] / z[3]))), rows = Math.ceil(n / cols); const nap = clamp(H * .40, 260, 380), nx = W - nap * dogs.schnauzer.w / dogs.schnauzer.h * .9 - 6, ny = H - nap * .80 - 4; /* Pickles sits in the corner: nothing under him */ for (let i = 0; i < n; i++) { const q = P[order[k++]], rh = z[3] / rows, low = !small && !zi && z[1] + rh * (((i / cols) | 0) + .8) > ny, zw = low ? nx - z[0] : z[2], cw = zw / cols, qx = z[0] + cw * (i % cols + .5) + rand(-.16, .16) * cw, qy = z[1] + rh * (((i / cols) | 0) + .5) + rand(-.14, .14) * rh, a = rand(-.5, .5), c = Math.cos(a), s = Math.abs(Math.sin(a)), hw = small ? q.w * .5 : (q.w * c + q.h * s) / 2 + q.D * .2, hh = small ? q.h * .5 : (q.h * c + q.w * s) / 2 + q.D * .2, X = Math.max(z[0] + hw, Math.min(z[0] + zw - hw, qx)), Y = Math.max(z[1] + hh, Math.min(z[1] + z[3] - hh, qy)); q.in = false; q.gone = q === stolen; q.home = [X, Y, a]; if (now && !on) { q.X.set(X); q.Y.set(Y); q.A.set(a); } else { q.X.to = X; q.Y.to = Y; q.A.to = a; if (now) { q.X.set(B.x + q.u); q.Y.set(B.y + q.v); q.A.set(0); q.X.to = X; q.Y.to = Y; q.A.to = a; q.Z.v = 14; } } } });
     state = 'play'; alive = 0; sweep = -1; pop.set(1); glow = 0; secs = 0; t0 = 0; $('#puz-t').textContent = '0:00'; hint = null; me.to = 1; stolen.gone = true; hands.replaceChildren(...P.filter(q => !q.gone).map(q => (grip(q), q.el))); tell(''); count(); dirty = 3;
   }
   const left = () => P.filter(q => !q.in).length;
