@@ -2,7 +2,7 @@
 export default {
   name: 'PAWSOME',
   title: 'PAWSOME. Dogs, taken seriously.',
-  description: 'Watch the edit, talk to fourteen dogs, see the world through their eyes, and find out what he can eat before he does.',
+  description: 'Talk to fourteen dogs, see the world through their eyes, and find out what your dog can eat before he does.',
   // Optional. Your own address, like 'https://example.com', so the picture shows up when someone shares the link. On Vercel it is found by itself.
   url: '',
   // Optional. If you add an email, it stands in the footer as a link.

@@ -8,8 +8,8 @@ export const care = {
   dog: [/\b(my|our|the)\s+(dog|puppy|pup|doggy)\b.*\b(sick|vomit|throwing up|won'?t eat|not eating|blood|bleed|limp|seizure|shaking badly|poison|swallow|choking|breath|collaps|hit by|dying)|\b(dog|puppy)\b.*\bate\b/i, [[['doug', 'Jokes off. Call a vet now. Tell them what happened and what time.'], ['olive', 'If he ate something, keep the packet. They will ask for it.']]]],
 };
 
-/* ---------- the edit, and the dog who is not scared ---------- */
-export const edit = [
+/* ---------- the dog who is not scared ---------- */
+export const fear = [
   ['vacuum', /\bvac+u+m|\bhoover|\bvac\b/i, [
     [['tank', 'WHERE'], ['', 'Tank left the group'], ['doug', 'Every time.'], ['', 'Tank is listening from another room']],
     [['tank', 'Is it plugged in. Answer the question.'], ['radar', 'the cupboard door moved'], ['', 'Tank is no longer at his desk']],
@@ -31,15 +31,6 @@ export const edit = [
     [['tank', 'I’m Head of Security. I’m not scared. I’m early to leave.'], ['doug', 'He left before the noise started.']],
     [['tank', 'State your business.'], ['biscuit', 'he likes you. he only says that when his tail is moving'], ['tank', 'It moves on its own.']],
     [['tank', 'Present.'], ['noodle', 'he answered from under the bed'], ['tank', 'I’m checking the bed.']],
-  ]],
-  ['edit', /\bedits?\b|\b(the|this|that|your|ur)\s+(video|film|movie|clip|trailer)\b|\bthe drop\b/i, [
-    [['walnut', 'I did the sound. The low note is the vacuum itself.'], ['tank', 'Don’t play it near me.'], ['doug', 'He heard it through two doors.']],
-    [['doug', 'Five dogs said it wasn’t them. One of them was lying.'], ['tank', 'We may never know which one.'], ['radar', 'WE KNOW WHICH ONE']],
-    [['hank', 'I’m not in it. That’s the only mistake in it.'], ['tank', 'Skip the part with the sofa.'], ['olive', 'The part with the sofa is the best part.']],
-  ]],
-  ['cast', /\b(bruno|kaiser)\b|\bwho\b.{0,12}\b(wolf|ice)\b(?!\s*-?\s*cream)/i, [
-    [['doug', 'Bruno, Kaiser, Wolf and Ice. Night shift. They don’t talk much.'], ['tank', 'Two words each. I trained them.']],
-    [['tank', 'My team. Nobody on my team is scared.'], ['radar', 'bruno is sitting in the car. with the doors locked'], ['tank', 'He is guarding the car.']],
   ]],
 ];
 

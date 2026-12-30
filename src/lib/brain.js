@@ -1,6 +1,6 @@
 // The dogs' own brain: takes any sentence and returns an answer about it. No network, nothing leaves the page.
-// Order: serious things, the edit, food, sums and clocks, known words, then the shape of the sentence itself.
-import { after, ask, big, care, edit, metyou, named, odd, recall, say, talk, tiny } from '../data/talk.js';
+// Order: serious things, the dog who is not scared, food, sums and clocks, known words, then the shape of the sentence itself.
+import { after, ask, big, care, fear, metyou, named, odd, recall, say, talk, tiny } from '../data/talk.js';
 import { foods, WORD } from '../data/foods.js';
 
 const up = s => s.charAt(0).toUpperCase() + s.slice(1), norm = s => s.toLowerCase().replace(/[’`]/g, '\'').replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -51,8 +51,8 @@ export function reply(text, ctx = {}, now = new Date()) {
   if (!out && /https?:|www\.|\b[\w-]+\.(com|net|org|ng|io|co|app|dev)\b/i.test(text)) out = speak(from('link', odd.link));
   // names
   if (!out) { const m = text.match(/\b(?:my name(?:'s|’s| is)|call me|i am called|name is|this is)\s+([\p{L}][\p{L}'-]{1,15})\b/iu) || text.match(/^(?:[Ii]['’]?m|[Ii] am)\s+(\p{Lu}\p{Ll}{1,14})[.! ]*$/u); if (m && !STOP.has(m[1].toLowerCase()) && !/^(happy|sad|tired|hungry|bored|angry|sick|fine|good|back|here|home|sorry|ready|lost|late|new|busy)$/i.test(m[1])) { ctx.name = up(m[1]); out = speak(from('metyou', metyou)); mood = 'jump'; } }
-  // the edit
-  if (!out) { const e = rule(edit); if (e) out = speak(e); }
+  // the dog who is not scared
+  if (!out) { const e = rule(fear); if (e) out = speak(e); }
   // food
   if (!out && !(q && /\w\s+or\s+\w/.test(low) && !/\b(safe|poison|toxic)\b/.test(low))) {
     const eat = low.match(/\b(?:eat|eating|have|drink|give|feed|taste|chew|share)\b\s*(?:him|her|my dog|the dog|a dog|dogs?|you|them|us)?\s*(?:a|an|some|the|any)?\s*([a-z' -]{3,40})/), may = low.match(/\bis\s+(?:a |an |the )?([a-z' -]{3,30}?)\s+(?:safe|ok|okay|bad|good|poison\w*|toxic|dangerous|healthy)\b/), asks = /\b(can|could|may|should|is it|allowed|safe|bad for|good for|poison|toxic)\b/.test(low), known = food(eat?.[1] || may?.[1] || (low.split(' ').length < 3 ? low : '')) || (asks && food(low));
